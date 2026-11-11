@@ -17,6 +17,7 @@ console.log(pagamento.length);
 const nome = document.getElementById('nome');
 const email = document.getElementById('email');
 const telefone = document.getElementById('telefone');
+const rua = document.getElementById('rua');
 
 const usuarioLogado = JSON.parse(localStorage.getItem(
 
@@ -33,6 +34,33 @@ if (!usuarioLogado) {
 if (usuarioLogado) {
     nome.value = usuarioLogado.nome;
     email.value = usuarioLogado.email;
+}
+
+async function carregarDadosCliente() {
+
+    const { data: { user }, error: erroUsuario } =
+        await clienteSupabase.auth.getUser();
+
+    if (erroUsuario || !user) {
+        console.error('Não foi possível identificar o cliente:', erroUsuario);
+        return;
+    }
+
+    const { data, error } = await clienteSupabase
+        .from('clientes')
+        .select('nome, email, telefone, endereco')
+        .eq('user_id', user.id)
+        .single();
+
+    if (error) {
+        console.error('Erro ao buscar dados do cliente:', error);
+        return;
+    }
+
+    nome.value = data.nome || '';
+    email.value = data.email || '';
+    telefone.value = data.telefone || '';
+    rua.value = data.endereco || '';
 }
 
 telefone.addEventListener('input', function(){
@@ -86,11 +114,13 @@ const cep = document.getElementById('cep');
     });
 
 
-const rua = document.getElementById('rua');
+
 const numero = document.getElementById('numero');
 const bairro = document.getElementById('bairro')
 const cidade = document.getElementById('cidade');
 const estado = document.getElementById('estado');
+
+carregarDadosCliente();
 
 let carrinho = [];
 

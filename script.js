@@ -856,10 +856,26 @@ if (usuarioLogado) {
 
     const btnSair = document.getElementById('btn-sair');
 
-    btnSair.addEventListener('click', function(){
-        localStorage.removeItem('usuarioLogado');
-        window.location.reload();
-    });
+    btnSair.addEventListener('click', async function(){
+
+    // Encerrar a sessão no Supabase
+    const { error } = await clienteSupabase.auth.signOut();
+
+    // Verificar se ocorreu algum erro
+    if (error) {
+        console.error('Erro ao sair:', error);
+        alert('Não foi possível sair da conta. Tente novamente.');
+        return;
+    }
+
+    // Apagar os dados locais do usuário
+    localStorage.removeItem('usuarioLogado');
+
+    // Atualizar a página
+    window.location.reload();
+
+});
+
 }
    
 

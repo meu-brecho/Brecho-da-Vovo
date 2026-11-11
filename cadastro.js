@@ -1,11 +1,14 @@
+
 const formulario = document.getElementById('form-cadastro');
 const nome = document.getElementById('nome');
-const email = document.getElementById('email')
+const email = document.getElementById('email');
+const telefone = document.getElementById('telefone');
+const endereco = document.getElementById('endereco');
 const senha = document.getElementById('senha');
 const confirmarSenha = document.getElementById('confirmar-senha');
 const mensagemCadastro = document.getElementById('mensagem-cadastro');
 
-formulario.addEventListener('submit', function(event){
+formulario.addEventListener('submit', async function(event) {
     event.preventDefault();
 
     mensagemCadastro.textContent = '';
@@ -15,14 +18,19 @@ formulario.addEventListener('submit', function(event){
     const valorEmail = email.value.trim();
     const valorSenha = senha.value;
     const valorConfirmarSenha = confirmarSenha.value;
+    const valorTelefone = telefone.value.trim();
+    const valorEndereco = endereco.value.trim();  
+
 
     if (
         valorNome === '' ||
-        valorEmail === '' || 
-        valorSenha === '' || 
+        valorEmail === '' ||
+        valorTelefone === '' ||
+        valorEndereco === '' ||
+        valorSenha === '' ||
         valorConfirmarSenha === ''
     ) {
-        mensagemCadastro.textContent = 'preencha todos os campos.';
+        mensagemCadastro.textContent = 'Preencha todos os campos.';
         return;
     }
 
@@ -31,8 +39,8 @@ formulario.addEventListener('submit', function(event){
         return;
     }
 
-    if (valorSenha.length < 6 ) {
-        mensagemCadastro.textContent = 'A senha deve ter pelo menos 6 caracteres';
+    if (valorSenha.length < 6) {
+        mensagemCadastro.textContent = 'A senha deve ter pelo menos 6 caracteres.';
         return;
     }
 
@@ -41,31 +49,35 @@ formulario.addEventListener('submit', function(event){
         return;
     }
 
-    const usuario = {
-        nome: valorNome,
-        email: valorEmail,
-        senha: valorSenha
-    };
-    const usuariosSalvos = localStorage.getItem('usuarios');
+    try {
+        const { error } = await clienteSupabase.auth.signUp({
+            email: valorEmail,
+            password: valorSenha,
 
-    let usuarios = [];
+            options: {
+                data: {
+                    nome: valorNome,
+                    telefone: valorTelefone,
+                    endereco: valorEndereco
+                }
+            }
+        });
 
-    if (usuariosSalvos) {
-        usuarios = JSON.parse(usuariosSalvos);
+        if (error) {
+            throw error;
+        }
+
+        mensagemCadastro.textContent =
+            'Cadastro iniciado! Confira seu e-mail para confirmar sua conta.';
+
+        mensagemCadastro.classList.add('sucesso');
+
+        formulario.reset();
+
+    } catch (erro) {
+        console.error('Erro no cadastro:', erro);
+
+        mensagemCadastro.textContent =
+            'Não foi possível realizar o cadastro. Tente novamente.';
     }
-    usuarios.push(usuario);
-
-    localStorage.setItem('usuarios', JSON.stringify(usuarios));
-
-
-mensagemCadastro.textContent = 'Conta criada com sucesso!';
-
-formulario.reset();
-
-setTimeout(function() {
-    
-    window.location.href = 'login.html';
-
-}, 1500);
-
 });

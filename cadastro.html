@@ -27,6 +27,28 @@
                 <form id="form-cadastro">
 
                     <div class="campo">
+                        <label for="telefone">Telefone</label>
+
+                        <input
+                         type="tel"
+                         id="telefone"
+                         placeholder="Digite seu telefone"
+                         required
+
+                         >
+                    </div>
+
+                    <div class="campo">
+                        <label for="endereco">Endereço</label>
+
+                        <input
+                         id="endereco"
+                         placeholder="Digite seu Endereço completo"
+                         required
+                        >
+                    </div>
+
+                    <div class="campo">
                         <label for="nome">Nome</label>
 
                         <input
@@ -90,6 +112,13 @@
         </p>
     </footer>
 
-    <script src="cadastro.js"></script>
+   <!-- Biblioteca oficial do Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Nosso arquivo de conexão -->
+<script src="supabase.js"></script>
+
+<!-- Código responsável pelo cadastro -->
+<script src="cadastro.js"></script>
 </body>
 </html>

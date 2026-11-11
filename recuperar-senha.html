@@ -1,10 +1,13 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link rel="shortcut icon" href="img/favico4.png" type="image/x-icon">
     <link rel="stylesheet" href="style.css">
+
     <title>Recuperar senha - Meu Brechó</title>
 </head>
 <body>
@@ -16,12 +19,32 @@
 
     <main class="login">
         <section class="login-box">
+
             <h2>Esqueci minha senha</h2>
 
             <p>
-                para recuperar sua senha, será necessário
-                confirma sua conta pro um método seguro.
+                Informe seu e-mail cadastrado para receber
+                um link de recuperação de senha.
             </p>
+
+            <form id="form-recuperar-senha">
+
+                <label for="email">E-mail:</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Digite seu e-mail"
+                    required
+                >
+
+                <button type="submit">
+                    Enviar link de recuperação
+                </button>
+
+                <p id="mensagem-recuperacao"></p>
+
+            </form>
 
             <p>
                 <a href="login.html">Voltar para o login</a>
@@ -33,6 +56,16 @@
     <footer>
         <p>&copy; 2026 Meu Brechó - Todos os direitos reservados</p>
     </footer>
-    
+
+    <!-- Biblioteca do Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Configuração da conexão -->
+<script src="supabase.js"></script>
+
+<!-- Código de recuperação de senha -->
+<script src="recupera-senha.js"></script>
+
 </body>
 </html>
+```

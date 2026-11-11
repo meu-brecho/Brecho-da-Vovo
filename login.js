@@ -1,16 +1,41 @@
-const usuarioLogado = localStorage.getItem('usuarioLogado');
 
-if (usuarioLogado) {
-    window.location.href = 'index.html';
-};
 
 const formulario = document.querySelector('form');
 const email = document.getElementById('email');
 const senha = document.getElementById('senha');
 const mensagemLogin = document.getElementById('mensagem-login');
 
+function salvarUsuarioLocal(usuario) {
+    const dadosUsuario = {
+        nome: usuario.user_metadata?.nome || usuario.email.split('@')[0],
+        email: usuario.email
+    };
+    localStorage.setItem(
+        'usuarioLogado',
+        JSON.stringify(dadosUsuario)
+    );
+}
 
-formulario.addEventListener('submit', function(event) {
+async function verificarSessao() {
+    const { data, error } = await clienteSupabase.auth.getSession(); 
+     
+
+    if (error) {
+        console.error('Erro ao verificar sessão', error);
+        return;
+    }
+
+    if (data.session) {
+       salvarUsuarioLocal(data.session.user);
+
+       window.location.href = 'index.html';
+    }
+}
+
+verificarSessao();
+
+
+formulario.addEventListener('submit', async function(event) {
     event.preventDefault();
 
     mensagemLogin.textContent = '';
@@ -31,42 +56,42 @@ formulario.addEventListener('submit', function(event) {
         return;
     }
 
-
-    const dadosUsuarios = localStorage.getItem('usuarios');
-
-    if (!dadosUsuarios) {
-        mensagemLogin.textContent = 'Nenhuma conta cadastrada.';
-        return;
-    }
-
-    const usuarios = JSON.parse(dadosUsuarios);
-
-    const usuarioEncontrado = usuarios.find(function(usuario) {
-        return usuario.email === valorEmail && usuario.senha === valorSenha;
+    const {data, error } = await clienteSupabase.auth.signInWithPassword({
+        email: valorEmail,
+        password: valorSenha
     });
 
-    if (usuarioEncontrado) {
+    if (error) {
+        console.error('Erro no login:', error);
 
-         const usuarioLogado = {
-            nome: usuarioEncontrado.nome,
-            email: usuarioEncontrado.email
-        };
-
-         localStorage.setItem(
-            'usuarioLogado',
-             JSON.stringify(usuarioLogado)
-        );
-
-         mensagemLogin.classList.add('sucesso');
-         mensagemLogin.textContent = 'Login realizado com sucesso!';                            
-
-        setTimeout(function() {
-            window.location.href = 'index.html';
-
-        }, 1500);
-        return;
+        if (error.message.toLowerCase().includes('email not confirmed')) {
+            mensagemLogin.textContent = 'Confirme seu e-mail antes de entrar.';
+        } else if (error.message.toLowerCase().includes('invalid login credentials')) {
+            mensagemLogin.textContent = 'E-mail ou senha incorretos.';
+        } else {
+            mensagemLogin.textContent = 'Não foi possível realizar o login. Tente novamente.'
+        }
+        return;        
     }
-    
-    mensagemLogin.textContent = 'E-mail ou senha incorretos.';
+    salvarUsuarioLocal(data.user);
+
+    mensagemLogin.classList.add('sucesso');
+
+    mensagemLogin.textContent = 'Login realizado com sucesso!';
+
+    setTimeout(function() {
+        window.location.href = 'index.html';
+    }, 1500);
+
 });
+
+
+
+
+
+
+
+
+
+    
 

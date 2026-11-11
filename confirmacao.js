@@ -81,8 +81,8 @@ btnWhatsapp.addEventListener('click', function(event) {
 
     const numeroWhatsapp = '5519987598996';
 
-    const linkWhatsapp = `https://wa.me/${5519987598996}?text=${encodeURIComponent(mensagem)}`;
+   const linkWhatsapp = `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(mensagem)}`;
 
-    window.open(linkWhatsapp, '_black');
+    window.open(linkWhatsapp, '_blanck');
 });
 

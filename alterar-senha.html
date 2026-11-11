@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="shortcut icon" href="img/favico4.png" type="image/x-icon">
+    <link rel="stylesheet" href="style.css">
+
+    <title>Alterar senha - Meu Brechó</title>
+</head>
+<body>
+
+    <header>
+        <h1>Meu Brechó</h1>
+        <p>Alteração de senha</p>
+    </header>
+
+    <main class="login">
+        <section class="login-box">
+
+            <h2>Crie uma nova senha</h2>
+
+            <p>Digite sua nova senha abaixo.</p>
+
+            <form id="form-alterar-senha">
+
+                <label for="senha">Nova senha:</label>
+
+                <input
+                    type="password"
+                    id="senha"
+                    placeholder="Digite sua nova senha"
+                    minlength="6"
+                    required
+                >
+
+                <label for="confirmar-senha">
+                    Confirmar nova senha:
+                </label>
+
+                <input
+                    type="password"
+                    id="confirmar-senha"
+                    placeholder="Digite novamente sua senha"
+                    minlength="6"
+                    required
+                >
+
+                <button type="submit">Salvar nova senha</button>
+
+                <p id="mensagem-alteracao"></p>
+
+            </form>
+
+            <p>
+                <a href="login.html">Voltar para o login</a>
+            </p>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Meu Brechó - Todos os direitos reservados</p>
+    </footer>
+
+    <!-- Biblioteca do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Configuração da conexão -->
+    <script src="supabase.js"></script>
+
+    <!-- Código de alteração de senha -->
+    <script src="alterar-senha.js"></script>
+
+</body>
+</html>
