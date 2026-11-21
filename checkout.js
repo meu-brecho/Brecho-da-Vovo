@@ -38,6 +38,8 @@ if (usuarioLogado) {
 
 async function carregarDadosCliente() {
 
+   
+
     const { data: { user }, error: erroUsuario } =
         await clienteSupabase.auth.getUser();
 
@@ -194,7 +196,7 @@ if (carrinho.length === 0) {
 
 
 
-    btnFinalizar.addEventListener('click', function() {
+    btnFinalizar.addEventListener('click', async function() {
         
         if (
             nome.value.trim() === '' ||
@@ -293,6 +295,8 @@ if (totalPedido > 0 && totalPedido < 150) {
 }
 totalPedido += fretePedido;
 
+let formaPagamento = '';
+
 pagamento.forEach(function(opcao){
     if (opcao.checked) {
 
@@ -334,6 +338,58 @@ const usuarioLogado = JSON.parse(
   localStorage.getItem('usuarioLogado')  
 );
 
+
+
+const { data: {user}, error: erroAutenticacao } =
+    await clienteSupabase.auth.getUser();
+if (erroAutenticacao || !user) {
+    alert('Sua sessão expirou. Entre novamente.');
+    window.location.href = 'login.html';
+    return;
+}
+btnFinalizar.disabled = true;
+   
+
+
+  
+
+ const { error: erroPedido } = await clienteSupabase
+    .from('pedidos')
+    .insert({
+        user_id: user.id,
+        nome_cliente: nomeTexto,
+        email_cliente: emailTexto,
+        telefone_cliente: telefoneNumero,
+
+        endereco_cliente:
+            'CEP: ' + cepNumeros +
+            ', Rua: ' + rua.value.trim() +
+            ', Número: ' + numero.value.trim() +
+            ', Bairro: ' + bairro.value.trim() +
+            ', Cidade: ' + cidade.value.trim() +
+            ', Estado: ' + estado.value.trim(),
+
+        total: totalPedido,
+        forma_pagamento: formaPagamento,
+        status: 'pendente',
+        itens: carrinho
+    });
+
+if (erroPedido) {
+    console.error('Erro ao salvar pedido:', erroPedido);
+    alert('Não foi possível registrar seu pedido. Tente novamente.');
+    btnFinalizar.disabled = false;
+    return;
+}
+   
+
+    
+
+
+
+
+
+
 const chavePedidos = 'pedidos_' + usuarioLogado.email;
 
 let pedidos = JSON.parse(
@@ -356,13 +412,8 @@ localStorage.setItem(
 
 
 
-
-
-
-
 btnFinalizar.disabled = true;
 btnFinalizar.textContent = 'Processando...';
-
       
 
         const chaveCarrinho = obterChaveCarrrinho();

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Painel Administrativo - Meu Brechó</title>
+
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Meu Brechó</h1>
+        <p>Painel Administrativo</p>
+    </header>
+
+  <main>
+    <h2>Bem-vindo ao painel administrativo!</h2>
+    <p>Aqui você poderá gerenciar os pedidos da loja.</p>
+
+
+
+    <section class="resumo">
+
+        <div class="cartao">
+            <h3>Total de pedidos</h3>
+            <p id="total-pedidos">0</p>
+        </div>
+
+        <div class="cartao">
+            <h3>Pedidos pendentes</h3>
+            <p id="pedidos-pendentes">0</p>
+        </div>
+
+        <div class="cartao">
+            <h3>Total de vendas</h3>
+            <p id="total-vendas">R$ 0,00</p>
+        </div>
+
+        <div class="cartao">
+            <h3>Gerenciar pedidos</h3>
+            <p>Visualizar os pedidos dos clientes.</p>
+        </div>
+
+    </section>
+
+
+    <section class="area-pedidos">
+
+    <h2>Pedidos dos clientes</h2>
+
+    <div id="lista-pedidos">
+        <p>Carregando pedidos...</p>
+    </div>
+
+</section>
+
+
+
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="admin.js"></script>
+
+</body>
+</html>

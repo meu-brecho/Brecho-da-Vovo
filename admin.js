@@ -1,0 +1,348 @@
+// Verificar se o usuário é administrador
+async function verificarAdministrador() {
+
+    // Buscar o usuário que está conectado
+    const { data: { user }, error } =
+        await clienteSupabase.auth.getUser();
+
+    // Se não estiver conectado, voltar para o login
+    if (error || !user) {
+        window.location.href = 'login.html';
+        return;
+    }
+
+    // Procurar o usuário na tabela administradores
+    const { data: administrador, error: erroAdmin } =
+        await clienteSupabase
+            .from('administradores')
+            .select('user_id')
+            .eq('user_id', user.id)
+            .maybeSingle();
+
+    // Se houver erro na consulta, interromper o acesso
+    if (erroAdmin) {
+        console.error('Erro ao verificar administrador:', erroAdmin);
+        alert('Não foi possível verificar sua autorização.');
+        return;
+    }
+
+    // Se não for administrador, voltar para a loja
+    if (!administrador) {
+        alert('Acesso permitido somente ao administrador.');
+        window.location.href = 'index.html';
+        return;
+    }
+
+    // Se chegou aqui, o usuário é administrador
+    console.log('Administrador autorizado!');
+
+    await carregarTotalPedidos();
+    await carregarPedidosPendentes();
+    await carregarTotalVendas();
+    await carregarListaPedidos();
+}
+
+// Executar a verificação
+verificarAdministrador();
+
+
+
+
+// Buscar a quantidade total de pedidos
+async function carregarTotalPedidos() {
+
+    // Consultar a tabela pedidos no Supabase
+    const { count, error } = await clienteSupabase
+        .from('pedidos')
+        .select('id', { count: 'exact', head: true });
+
+    // Verificar se ocorreu algum erro
+    if (error) {
+        console.error('Erro ao carregar pedidos:', error);
+        return;
+    }
+
+    // Mostrar a quantidade no cartão
+    document.getElementById('total-pedidos').textContent = count;
+}
+
+
+
+// Buscar a quantidade de pedidos pendentes
+async function carregarPedidosPendentes() {
+
+    // Consultar somente os pedidos com status pendente
+    const { count, error } = await clienteSupabase
+        .from('pedidos')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pendente');
+
+    // Verificar se ocorreu algum erro
+    if (error) {
+        console.error('Erro ao carregar pedidos pendentes:', error);
+        return;
+    }
+
+    // Mostrar a quantidade no cartão
+    document.getElementById('pedidos-pendentes').textContent = count;
+}
+
+
+
+
+
+// Buscar o valor total dos pedidos
+async function carregarTotalVendas() {
+
+    // Consultar os valores dos pedidos
+    const { data: pedidos, error } = await clienteSupabase
+        .from('pedidos')
+        .select('total');
+
+    // Verificar se ocorreu algum erro
+    if (error) {
+        console.error('Erro ao carregar vendas:', error);
+        return;
+    }
+
+    // Somar os valores dos pedidos
+    const totalVendas = pedidos.reduce((soma, pedido) => {
+        return soma + Number(pedido.total || 0);
+    }, 0);
+
+    // Formatar o valor como moeda brasileira
+    const valorFormatado = totalVendas.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    });
+
+    // Mostrar o resultado no cartão
+    document.getElementById('total-vendas').textContent = valorFormatado;
+}
+
+
+
+// Buscar os pedidos dos clientes
+async function carregarListaPedidos() {
+
+    // Consultar os pedidos mais recentes primeiro
+    const { data: pedidos, error } = await clienteSupabase
+        .from('pedidos')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    // Verificar se ocorreu algum erro
+    if (error) {
+        console.error('Erro ao carregar lista de pedidos:', error);
+        return;
+    }
+
+    // Localizar a área onde os pedidos serão exibidos
+    const listaPedidos = document.getElementById('lista-pedidos');
+
+    // Verificar se existem pedidos
+    if (pedidos.length === 0) {
+        listaPedidos.innerHTML = '<p>Nenhum pedido encontrado.</p>';
+        return;
+    }
+
+    // Limpar a mensagem de carregamento
+    listaPedidos.innerHTML = '';
+
+    // Percorrer todos os pedidos encontrados
+    pedidos.forEach((pedido) => {
+
+        // Criar um cartão para cada pedido
+        const cartao = document.createElement('div');
+        cartao.classList.add('pedido');
+
+        // Mostrar as informações do pedido
+        cartao.innerHTML = `
+            <h3>Pedido nº ${pedido.id}</h3>
+            <p><strong>Cliente:</strong> ${pedido.nome_cliente || 'Não informado'}</p>
+            <p><strong>E-mail:</strong> ${pedido.email_cliente || 'Não informado'}</p>
+            <p><strong>Telefone:</strong> ${pedido.telefone_cliente || 'Não informado'}</p>
+            <p><strong>Endereço:</strong> ${pedido.endereco_cliente || 'Não informado'}</p>
+            <p><strong>Total:</strong> ${Number(pedido.total || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+            <p><strong>Pagamento:</strong> ${pedido.forma_pagamento || 'Não informado'}</p>
+           <label>Status do pedido:</label>
+
+            <select class="select-status" data-id="${pedido.id}">
+                <option value="pendente" ${pedido.status === 'pendente' ? 'selected' : ''}>Pendente</option>
+                <option value="preparando" ${pedido.status === 'preparando' ? 'selected' : ''}>Em preparação</option>
+                <option value="enviado" ${pedido.status === 'enviado' ? 'selected' : ''}>Enviado</option>
+                <option value="concluido" ${pedido.status === 'concluido' ? 'selected' : ''}>Concluído</option>
+                <option value="cancelado" ${pedido.status === 'cancelado' ? 'selected' : ''}>Cancelado</option>
+            </select>
+
+            <button class="btn-historico" data-id="${pedido.id}">
+                  Ver histórico
+            </button>
+
+            <div class="historico-pedido" id="historico-${pedido.id}"></div>
+        `;
+
+        // Colocar o cartão na página
+        listaPedidos.appendChild(cartao);
+    });
+
+
+
+    // Detectar o clique no botão Ver histórico
+    listaPedidos.querySelectorAll('.btn-historico').forEach((botao) => {
+
+        botao.addEventListener('click', function() {
+
+            // Identificar o pedido
+            const id = this.dataset.id;
+
+            // Carregar o histórico desse pedido
+            carregarHistoricoPedido(id);
+
+        });
+
+    });
+
+
+
+
+
+    // Detectar quando o administrador mudar o status
+listaPedidos.querySelectorAll('.select-status').forEach((campo) => {
+
+    campo.addEventListener('change', async function() {
+
+        // Pegar o número do pedido
+        const id = this.dataset.id;
+
+        // Pegar o novo status escolhido
+        const novoStatus = this.value;
+
+        // Salvar a alteração no Supabase
+        await alterarStatusPedido(id, novoStatus);
+
+    });
+
+});
+
+}
+
+
+// Alterar o status de um pedido e registrar no histórico
+async function alterarStatusPedido(id, novoStatus) {
+
+    // Buscar o usuário administrador conectado
+    const { data: { user }, error: erroUsuario } =
+        await clienteSupabase.auth.getUser();
+
+    if (erroUsuario || !user) {
+        alert('Não foi possível identificar o administrador.');
+        return;
+    }
+
+    // Buscar o status atual do pedido
+    const { data: pedido, error: erroBusca } =
+        await clienteSupabase
+            .from('pedidos')
+            .select('status')
+            .eq('id', id)
+            .maybeSingle();
+
+    if (erroBusca || !pedido) {
+        console.error('Erro ao buscar pedido:', erroBusca);
+        alert('Não foi possível localizar o pedido.');
+        return;
+    }
+
+    // Guardar o status anterior
+    const statusAnterior = pedido.status;
+
+    // Atualizar o pedido no Supabase
+    const { data: pedidoAtualizado, error: erroAtualizacao } =
+        await clienteSupabase
+            .from('pedidos')
+            .update({ status: novoStatus })
+            .eq('id', id)
+            .select('id')
+            .maybeSingle();
+
+    if (erroAtualizacao || !pedidoAtualizado) {
+        console.error('Erro ao atualizar pedido:', erroAtualizacao);
+        alert('Não foi possível atualizar o pedido.');
+        return;
+    }
+
+    // Registrar a alteração na tabela de histórico
+    const { error: erroHistorico } =
+        await clienteSupabase
+            .from('historico_pedidos')
+            .insert({
+                pedido_id: id,
+                status_anterior: statusAnterior,
+                status_novo: novoStatus,
+                administrador_id: user.id
+            });
+
+    if (erroHistorico) {
+        console.error('Erro ao registrar histórico:', erroHistorico);
+        alert('Pedido atualizado, mas houve erro ao registrar o histórico.');
+        await carregarPedidosPendentes();
+        await carregarListaPedidos();
+        return;
+    }
+
+    // Atualizar os dados do painel
+    await carregarPedidosPendentes();
+    await carregarListaPedidos();
+
+    alert('Pedido atualizado e histórico registrado com sucesso!');
+}
+
+
+
+// Buscar o histórico de um pedido
+async function carregarHistoricoPedido(id) {
+
+    // Localizar o espaço onde o histórico será exibido
+    const areaHistorico = document.getElementById(`historico-${id}`);
+
+    // Mostrar uma mensagem enquanto carrega
+    areaHistorico.innerHTML = '<p>Carregando histórico...</p>';
+
+    // Consultar o histórico no Supabase
+    const { data: historico, error } = await clienteSupabase
+        .from('historico_pedidos')
+        .select('*')
+        .eq('pedido_id', id)
+        .order('created_at', { ascending: false });
+
+    // Verificar se ocorreu algum erro
+    if (error) {
+        console.error('Erro ao carregar histórico:', error);
+        areaHistorico.innerHTML = '<p>Erro ao carregar histórico.</p>';
+        return;
+    }
+
+    // Verificar se existem registros
+    if (historico.length === 0) {
+        areaHistorico.innerHTML = '<p>Nenhuma alteração registrada.</p>';
+        return;
+    }
+
+    // Mostrar cada alteração encontrada
+    areaHistorico.innerHTML = historico.map((registro) => {
+
+        // Formatar a data e hora
+        const data = new Date(registro.created_at).toLocaleString('pt-BR');
+
+        return `
+            <div class="registro-historico">
+                <p><strong>Data:</strong> ${data}</p>
+                <p><strong>Status anterior:</strong> ${registro.status_anterior}</p>
+                <p><strong>Novo status:</strong> ${registro.status_novo}</p>
+            </div>
+        `;
+
+    }).join('');
+}
+
