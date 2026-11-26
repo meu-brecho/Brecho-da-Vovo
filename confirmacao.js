@@ -83,6 +83,6 @@ btnWhatsapp.addEventListener('click', function(event) {
 
    const linkWhatsapp = `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(mensagem)}`;
 
-    window.open(linkWhatsapp, '_blanck');
+    window.open(linkWhatsapp, '_blank');
 });
 

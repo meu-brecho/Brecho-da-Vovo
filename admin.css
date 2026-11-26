@@ -125,3 +125,28 @@ main p {
     margin-bottom: 8px;
     font-size: 15px;
 }
+
+
+
+
+/* Cartão de cada alteração no histórico */
+.registro-historico {
+    background-color: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.09);
+}
+
+/* Espaçamento entre as informações */
+.registro-historico p {
+    margin: 8px 0;
+    color: #444444;
+    font-size: 14px;
+}
+
+/* Destaque dos nomes dos campos */
+.registro-historico strong {
+    color: #333333;
+}

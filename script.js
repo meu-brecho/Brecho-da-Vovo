@@ -2,7 +2,7 @@
 //ELEMENTOS DA PAGINA
 //=========================================================
 const modal = document.querySelector('.modal');
-const botoesDetalhes = document.querySelectorAll('.btn-detalhes');
+let botoesDetalhes = document.querySelectorAll('.btn-detalhes');
 const botaoFechar = document.querySelector('.fechar');
 
 const emailNewsletter = document.getElementById('email-newsletter');
@@ -81,11 +81,11 @@ btnNewsletter.addEventListener('click', function() {
 const listaCarrinho = document.getElementById('lista-carrinho');
 const totalCarrinho = document.querySelector('.total');
 
-const botoesComprar = document.querySelectorAll('.btn-comprar');
+let botoesComprar = document.querySelectorAll('.btn-comprar');
 
 
 const pesquisa = document.getElementById('pesquisa');
-const produtos = document.querySelectorAll('.produto');
+let produtos = document.querySelectorAll('.produto');
 
 const filtroCategoria = document.getElementById('filtro-categoria');
 const filtroTamanho = document.getElementById('filtro-tamanho');
@@ -419,7 +419,7 @@ function carregarEstoque() {
 let estoqueProdutos = carregarEstoque();
 
 function atualizarEstoqueTela() {
-    const produtos = document.querySelectorAll('.produto');
+    let produtos = document.querySelectorAll('.produto');
 
     produtos.forEach(function(produto) {
         const idProduto = produto.dataset.id;
@@ -491,7 +491,9 @@ pesquisa.addEventListener('keyup', function(){
 //BOTÕES COMPRAR
 //==============================================================================================
 
-botoesComprar.forEach(function(botaoComprar){
+function configurarBotoesComprar() {
+
+    botoesComprar.forEach(function(botaoComprar) {
 
     botaoComprar.addEventListener('click', function(event) {
        
@@ -564,9 +566,11 @@ botoesComprar.forEach(function(botaoComprar){
 
       alert('Produto adicionado ao carrinho');
 
-    });
+        alert('Produto adicionado ao carrinho');
 
-});
+    });
+    });
+}
 
        
 
@@ -1121,6 +1125,99 @@ prazoEntrega.addEventListener('click', function() {
     infoPrazoEntrega.style.display = infoPrazoEntrega.style.display === 'none' ? 'block' : 'none';
 });
 
+
+
+
+
+//==========================================
+// CARREGAR PRODUTOS DO SUPABASE
+//==========================================
+
+async function carregarProdutosSupabase() {
+
+    const { data, error } = await clienteSupabase
+        .from('produtos')
+        .select('*')
+        .eq('ativo', true);
+
+    if (error) {
+        console.error('Erro ao carregar produtos:', error);
+        return;
+    }
+
+    console.log('Produtos carregados:', data);
+
+    const secaoProdutos = document.getElementById('produtos');
+
+    data.forEach(function(produto) {
+        const artigo = document.createElement('article');
+        artigo.className = 'produto';
+        artigo.dataset.id = produto.id;
+        artigo.dataset.categoria = produto.categoria;
+        const imagem = document.createElement('img');
+        imagem.src = produto.imagem;
+        imagem.alt = produto.nome;
+        const titulo = document.createElement('h2');
+        titulo.textContent = produto.nome;
+        const preco = document.createElement('p');
+        preco.className = 'preco';
+        preco.textContent = 'R$ ' + Number(produto.preco).toFixed(2).replace('.', ',');
+        const estoque = document.createElement('p');
+        estoque.className = 'estoque';
+
+        estoque.innerHTML = 'Estoque: <span>' + produto.estoque + '</span> unidade(s)';
+        const tamanho = document.createElement('p');
+        tamanho.textContent = 'Tamanho: ' + produto.tamanho;
+        artigo.appendChild(tamanho);
+
+        artigo.appendChild(imagem);
+        artigo.appendChild(titulo);
+        artigo.appendChild(preco);
+        artigo.appendChild(estoque);
+        const botaoDetalhes = document.createElement('button');
+        botaoDetalhes.className = 'btn-detalhes';
+        botaoDetalhes.textContent = 'Ver detalhes';
+        artigo.appendChild(botaoDetalhes);
+        const botaoComprar = document.createElement('button');
+        botaoComprar.className = 'btn-comprar';
+        botaoComprar.textContent = 'Comprar';
+        artigo.appendChild(botaoComprar);
+        secaoProdutos.appendChild(artigo);
+});
+    produtos = document.querySelectorAll('.produto');
+    botoesComprar = document.querySelectorAll('.btn-comprar');
+    botoesDetalhes = document.querySelectorAll('.btn-detalhes');
+
+    configurarBotoesComprar();
+
+
+
+    botoesDetalhes.forEach(function(botao) {
+
+    botao.addEventListener('click', function() {
+
+        const produto = botao.closest('.produto');
+
+        produtoSelecionadoModal = produto;
+
+        const nome = produto.querySelector('h2').textContent;
+        const imagem = produto.querySelector('img').src;
+        const preco = produto.querySelector('.preco').textContent;
+        const descricao = produto.querySelector('p:last-of-type').textContent;
+
+        modal.querySelector('.modal-nome').textContent = nome;
+        modal.querySelector('.modal-img').src = imagem;
+        modal.querySelector('.modal-preco').textContent = preco;
+        modal.querySelector('.modal-descricao').textContent = descricao;
+
+        modal.style.display = 'flex';
+
+    });
+
+});
+
+}
+carregarProdutosSupabase();
 
 
 

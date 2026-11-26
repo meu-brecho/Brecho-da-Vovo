@@ -353,26 +353,25 @@ btnFinalizar.disabled = true;
 
   
 
- const { error: erroPedido } = await clienteSupabase
-    .from('pedidos')
-    .insert({
-        user_id: user.id,
-        nome_cliente: nomeTexto,
-        email_cliente: emailTexto,
-        telefone_cliente: telefoneNumero,
-
-        endereco_cliente:
-            'CEP: ' + cepNumeros +
-            ', Rua: ' + rua.value.trim() +
-            ', Número: ' + numero.value.trim() +
-            ', Bairro: ' + bairro.value.trim() +
-            ', Cidade: ' + cidade.value.trim() +
-            ', Estado: ' + estado.value.trim(),
-
-        total: totalPedido,
-        forma_pagamento: formaPagamento,
-        status: 'pendente',
-        itens: carrinho
+ const { data: resultadoPedido, error: erroPedido } =
+    await clienteSupabase.rpc('registrar_pedido', {
+        p_nome_cliente: nomeTexto,
+        p_email_cliente: emailTexto,
+        p_telefone_cliente: telefoneNumero,
+        p_endereco_cliente:
+    'CEP: ' + cepNumeros +
+    ', Rua: ' + rua.value.trim() +
+    ', Número: ' + numero.value.trim() +
+    ', Bairro: ' + bairro.value.trim() +
+    ', Cidade: ' + cidade.value.trim() +
+    ', Estado: ' + estado.value.trim(),
+        p_forma_pagamento: formaPagamento,
+        p_itens: carrinho.map(function(produto) {
+            return {
+                id: produto.id,
+                quantidade: produto.quantidade
+            };
+        })
     });
 
 if (erroPedido) {
@@ -381,6 +380,15 @@ if (erroPedido) {
     btnFinalizar.disabled = false;
     return;
 }
+
+// Atualizar o pedido com os dados confirmados pelo Supabase
+pedido.numero = resultadoPedido.id;
+pedido.data = resultadoPedido.created_at;
+pedido.produtos = resultadoPedido.itens;
+pedido.total = Number(resultadoPedido.total);
+
+pedido.subtotal = Number(resultadoPedido.subtotal);
+pedido.frete = Number(resultadoPedido.frete);
    
 
     

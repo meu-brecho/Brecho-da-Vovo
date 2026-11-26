@@ -300,13 +300,16 @@ async function alterarStatusPedido(id, novoStatus) {
 
 
 
+
+
+
 // Buscar o histórico de um pedido
 async function carregarHistoricoPedido(id) {
 
     // Localizar o espaço onde o histórico será exibido
     const areaHistorico = document.getElementById(`historico-${id}`);
 
-    // Mostrar uma mensagem enquanto carrega
+    // Mostrar mensagem enquanto carrega
     areaHistorico.innerHTML = '<p>Carregando histórico...</p>';
 
     // Consultar o histórico no Supabase
@@ -316,7 +319,7 @@ async function carregarHistoricoPedido(id) {
         .eq('pedido_id', id)
         .order('created_at', { ascending: false });
 
-    // Verificar se ocorreu algum erro
+    // Verificar erros
     if (error) {
         console.error('Erro ao carregar histórico:', error);
         areaHistorico.innerHTML = '<p>Erro ao carregar histórico.</p>';
@@ -329,15 +332,37 @@ async function carregarHistoricoPedido(id) {
         return;
     }
 
-    // Mostrar cada alteração encontrada
-    areaHistorico.innerHTML = historico.map((registro) => {
+    // Buscar os nomes dos administradores
+    const idsAdministradores = [
+        ...new Set(historico.map(registro => registro.administrador_id).filter(Boolean))
+    ];
 
-        // Formatar a data e hora
+    const { data: administradores, error: erroAdmin } = await clienteSupabase
+        .from('administradores')
+        .select('user_id, nome')
+        .in('user_id', idsAdministradores);
+
+    if (erroAdmin) {
+        console.error('Erro ao buscar administradores:', erroAdmin);
+    }
+
+    // Mostrar cada alteração
+    areaHistorico.innerHTML = historico.map(registro => {
+
+        // Formatar data e hora
         const data = new Date(registro.created_at).toLocaleString('pt-BR');
+
+        // Localizar o nome do administrador
+        const administrador = administradores?.find(
+            admin => admin.user_id === registro.administrador_id
+        );
+
+        const nomeAdministrador = administrador?.nome || 'Não identificado';
 
         return `
             <div class="registro-historico">
                 <p><strong>Data:</strong> ${data}</p>
+                <p><strong>Administrador:</strong> ${nomeAdministrador}</p>
                 <p><strong>Status anterior:</strong> ${registro.status_anterior}</p>
                 <p><strong>Novo status:</strong> ${registro.status_novo}</p>
             </div>
@@ -345,4 +370,3 @@ async function carregarHistoricoPedido(id) {
 
     }).join('');
 }
-
