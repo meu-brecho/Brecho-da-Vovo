@@ -69,6 +69,52 @@
             Cadastrar novo produto
         </button>
 
+
+<div id="formulario-produto" style="display: none;">
+
+    <h3>Cadastrar produto</h3>
+
+    <label for="nome-produto">Nome do produto:</label>
+    <input type="text" id="nome-produto" required>
+
+    <label for="categoria-produto">Categoria:</label>
+    <select id="categoria-produto">
+        <option value="">Selecione</option>
+        <option value="Masculino">Masculino</option>
+        <option value="Feminino">Feminino</option>
+        <option value="Infantil">Infantil</option>
+        <option value="Promoções">Promoções</option>
+    </select>
+
+    <label for="preco-produto">Preço:</label>
+    <input type="number" id="preco-produto" min="0.01" step="0.01" required>
+
+    <label for="imagem-produto">Caminho da imagem:</label>
+    <input type="text" id="imagem-produto" placeholder="img/camisa.png">
+
+    <label for="tamanho-produto">Tamanho:</label>
+    <input type="text" id="tamanho-produto" placeholder="Ex.: M">
+
+    <label for="estoque-produto">Quantidade em estoque:</label>
+    <input type="number" id="estoque-produto" min="0" step="1" required>
+
+    <label for="ativo-produto">Situação:</label>
+    <select id="ativo-produto">
+        <option value="true">Ativo</option>
+        <option value="false">Inativo</option>
+    </select>
+
+    <button type="button" id="btn-salvar-produto">
+        Salvar produto
+    </button>
+
+    <button type="button" id="btn-cancelar-produto">
+        Cancelar
+    </button>
+
+</div>
+
+
         <div id="lista-produtos">
             <p>Carregando produtos...</p>
         </div>

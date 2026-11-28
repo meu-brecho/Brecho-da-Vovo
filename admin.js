@@ -1,3 +1,7 @@
+// Guardar o ID do produto que está sendo editado
+let produtoEditandoId = null;
+
+
 // Verificar se o usuário é administrador
 async function verificarAdministrador() {
 
@@ -441,9 +445,264 @@ async function carregarListaProdutos() {
         cartao.appendChild(estoque);
         cartao.appendChild(ativo);
 
+        // Criar o botão de editar
+const botaoEditar = document.createElement('button');
+
+// Definir o texto do botão
+botaoEditar.textContent = 'Editar';
+
+// Adicionar uma classe para estilização
+botaoEditar.classList.add('btn-editar-produto');
+
+// Guardar o ID do produto no botão
+botaoEditar.dataset.id = produto.id;
+
+// Colocar o botão dentro do cartão
+cartao.appendChild(botaoEditar);    
         // Colocar o cartão na página
         listaProdutos.appendChild(cartao);
 
     });
+
+        // Localizar todos os botões de editar
+    listaProdutos.querySelectorAll('.btn-editar-produto').forEach((botao) => {
+
+        // Detectar o clique no botão
+        botao.addEventListener('click', function() {
+
+            // Pegar o ID do produto
+            const id = this.dataset.id;
+
+            // Abrir os dados do produto para edição
+            editarProduto(id);
+
+        });
+
+    });
+}
+
+// Buscar os dados de um produto para edição
+async function editarProduto(id) {
+
+    // Consultar o produto no Supabase
+    const { data: produto, error } = await clienteSupabase
+        .from('produtos')
+        .select('id, nome, categoria, preco, imagem, tamanho, estoque, ativo')
+        .eq('id', id)
+        .maybeSingle();
+
+    // Verificar se ocorreu algum erro
+    if (error || !produto) {
+        console.error('Erro ao buscar produto:', error);
+        alert('Não foi possível carregar os dados do produto.');
+        return;
+    }
+
+    // Guardar o ID do produto que está sendo editado
+    produtoEditandoId = produto.id;
+
+    // Preencher o nome
+    document.getElementById('nome-produto').value = produto.nome;
+
+    // Preencher a categoria
+    document.getElementById('categoria-produto').value = produto.categoria;
+
+    // Preencher o preço
+    document.getElementById('preco-produto').value = produto.preco;
+
+    // Preencher o caminho da imagem
+    document.getElementById('imagem-produto').value = produto.imagem;
+
+    // Preencher o tamanho
+    document.getElementById('tamanho-produto').value = produto.tamanho;
+
+    // Preencher o estoque
+    document.getElementById('estoque-produto').value = produto.estoque;
+
+    // Preencher a situação do produto
+    document.getElementById('ativo-produto').value =
+        produto.ativo ? 'true' : 'false';
+
+    // Abrir o formulário
+    document.getElementById('formulario-produto').style.display = 'block';
+}
+
+// Configurar os botões do formulário de produtos
+function configurarFormularioProduto() {
+
+    // Localizar o botão de cadastrar
+    const botaoNovo = document.getElementById('btn-novo-produto');
+
+    // Localizar o formulário
+    const formulario = document.getElementById('formulario-produto');
+
+    // Localizar o botão de cancelar
+    const botaoCancelar = document.getElementById('btn-cancelar-produto');
+
+    // Localizar o botão de salvar
+    const botaoSalvar = document.getElementById('btn-salvar-produto');
+
+    // Abrir o formulário ao clicar em cadastrar
+botaoNovo.addEventListener('click', function() {
+
+    // Informar que não estamos editando nenhum produto
+    produtoEditandoId = null;
+
+    // Limpar os campos do formulário
+    document.getElementById('nome-produto').value = '';
+    document.getElementById('categoria-produto').value = '';
+    document.getElementById('preco-produto').value = '';
+    document.getElementById('imagem-produto').value = '';
+    document.getElementById('tamanho-produto').value = '';
+    document.getElementById('estoque-produto').value = '';
+    document.getElementById('ativo-produto').value = 'true';
+
+    // Abrir o formulário
+    formulario.style.display = 'block';
+
+});
+
+    // Salvar o produto ao clicar no botão
+    botaoSalvar.addEventListener('click', function() {
+    salvarProduto();
+});
+
+   // Fechar o formulário ao clicar em cancelar
+botaoCancelar.addEventListener('click', function() {
+
+    // Fechar o formulário
+    formulario.style.display = 'none';
+
+    // Limpar o ID do produto em edição
+    produtoEditandoId = null;
+
+});
+
+}
+
+// Executar a configuração dos botões
+configurarFormularioProduto();
+
+// Cadastrar um novo produto no Supabase
+async function salvarProduto() {
+        // Pegar o nome do produto
+    const nome = document.getElementById('nome-produto').value.trim();
+
+    // Pegar a categoria do produto
+    const categoria = document.getElementById('categoria-produto').value;
+
+    // Pegar o preço do produto
+    const preco = Number(document.getElementById('preco-produto').value);
+
+    // Pegar o caminho da imagem
+    const imagem = document.getElementById('imagem-produto').value.trim();
+
+    // Pegar o tamanho do produto
+    const tamanho = document.getElementById('tamanho-produto').value.trim();
+
+    // Pegar a quantidade em estoque
+    const estoque = Number(document.getElementById('estoque-produto').value);
+
+    // Pegar a situação do produto
+    const ativo = document.getElementById('ativo-produto').value === 'true';
+
+
+        // Verificar se os campos obrigatórios foram preenchidos
+    if (
+        !nome ||
+        !categoria ||
+        !Number.isFinite(preco) ||
+        preco <= 0 ||
+        !imagem ||
+        !tamanho ||
+        !Number.isInteger(estoque) ||
+        estoque < 0
+    ) {
+
+        alert('Preencha todos os campos corretamente.');
+
+        return;
+    }
+
+    // Preparar os dados do produto
+const dadosProduto = {
+    nome: nome,
+    categoria: categoria,
+    preco: preco,
+    imagem: imagem,
+    tamanho: tamanho,
+    estoque: estoque,
+    ativo: ativo
+};
+
+// Verificar se o produto já está sendo editado
+const estavaEditando = produtoEditandoId !== null;
+
+// Verificar se estamos cadastrando ou editando
+let resultado;
+
+if (produtoEditandoId === null) {
+
+    // Cadastrar um produto novo
+    resultado = await clienteSupabase
+        .from('produtos')
+        .insert([dadosProduto]);
+
+} else {
+
+    // Atualizar um produto existente
+    resultado = await clienteSupabase
+        .from('produtos')
+        .update(dadosProduto)
+        .eq('id', produtoEditandoId);
+
+}
+
+// Guardar o resultado da operação
+const { data, error } = resultado;
+
+
+    // Verificar se ocorreu algum erro
+if (error) {
+
+    console.error('Erro ao salvar produto:', error);
+
+    alert('Não foi possível salvar o produto.');
+
+    return;
+
+}
+
+// Limpar o ID do produto editado
+produtoEditandoId = null;
+
+    
+    // Limpar os campos do formulário
+    document.getElementById('nome-produto').value = '';
+    document.getElementById('categoria-produto').value = '';
+    document.getElementById('preco-produto').value = '';
+    document.getElementById('imagem-produto').value = '';
+    document.getElementById('tamanho-produto').value = '';
+    document.getElementById('estoque-produto').value = '';
+    document.getElementById('ativo-produto').value = 'true';
+
+    // Fechar o formulário
+    document.getElementById('formulario-produto').style.display = 'none';    
+
+
+        // Atualizar a lista de produtos
+    await carregarListaProdutos();
+
+    // Avisar qual operação foi realizada
+if (estavaEditando) {
+
+    alert('Produto atualizado com sucesso!');
+
+} else {
+
+    alert('Produto cadastrado com sucesso!');
+
+}
+
 }
 
