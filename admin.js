@@ -40,6 +40,7 @@ async function verificarAdministrador() {
     await carregarPedidosPendentes();
     await carregarTotalVendas();
     await carregarListaPedidos();
+    await carregarListaProdutos();
 }
 
 // Executar a verificação
@@ -370,3 +371,79 @@ async function carregarHistoricoPedido(id) {
 
     }).join('');
 }
+
+
+// Buscar os produtos cadastrados no Supabase
+async function carregarListaProdutos() {
+
+    // Consultar a tabela produtos
+    const { data: produtos, error } = await clienteSupabase
+        .from('produtos')
+        .select('id, nome, categoria, preco, tamanho, estoque, ativo')
+        .order('id', { ascending: true });
+
+    // Verificar se ocorreu algum erro
+    if (error) {
+        console.error('Erro ao carregar produtos:', error);
+        document.getElementById('lista-produtos').textContent =
+            'Erro ao carregar produtos.';
+        return;
+    }
+
+    // Localizar a área de exibição dos produtos
+    const listaProdutos = document.getElementById('lista-produtos');
+
+    // Verificar se existem produtos cadastrados
+    if (produtos.length === 0) {
+        listaProdutos.textContent = 'Nenhum produto cadastrado.';
+        return;
+    }
+
+    // Limpar a mensagem de carregamento
+    listaProdutos.innerHTML = '';
+
+    // Percorrer os produtos encontrados
+    produtos.forEach((produto) => {
+
+        // Criar um cartão para cada produto
+        const cartao = document.createElement('div');
+        cartao.classList.add('produto');
+
+        // Criar o título do produto
+        const nome = document.createElement('h3');
+        nome.textContent = produto.nome;
+
+        // Criar as informações do produto
+        const categoria = document.createElement('p');
+        categoria.textContent = 'Categoria: ' + produto.categoria;
+
+        const preco = document.createElement('p');
+        preco.textContent = 'Preço: ' +
+            Number(produto.preco).toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+
+        const tamanho = document.createElement('p');
+        tamanho.textContent = 'Tamanho: ' + produto.tamanho;
+
+        const estoque = document.createElement('p');
+        estoque.textContent = 'Estoque: ' + produto.estoque;
+
+        const ativo = document.createElement('p');
+        ativo.textContent = produto.ativo ? 'Produto ativo' : 'Produto inativo';
+
+        // Colocar as informações dentro do cartão
+        cartao.appendChild(nome);
+        cartao.appendChild(categoria);
+        cartao.appendChild(preco);
+        cartao.appendChild(tamanho);
+        cartao.appendChild(estoque);
+        cartao.appendChild(ativo);
+
+        // Colocar o cartão na página
+        listaProdutos.appendChild(cartao);
+
+    });
+}
+
