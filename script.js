@@ -394,55 +394,6 @@ let carrinho = [];
 let total = 0;
 let index = 0;
 
-const ESTOQUE_INICIAL = {
-    '1': 2,
-    '2': 4,
-    '3': 3
-};
-
-function carregarEstoque() {
-    const estoqueSalvo = localStorage.getItem('estoqueProdutos');
-
-    if (estoqueSalvo !== null) {
-        return JSON.parse(estoqueSalvo);
-    }
-
-    localStorage.setItem(
-        'estoqueProdutos',
-        JSON.stringify(ESTOQUE_INICIAL)
-    );
-
-    return {...ESTOQUE_INICIAL };
-
-}
-
-let estoqueProdutos = carregarEstoque();
-
-function atualizarEstoqueTela() {
-    let produtos = document.querySelectorAll('.produto');
-
-    produtos.forEach(function(produto) {
-        const idProduto = produto.dataset.id;
-        const textoEstoque = produto.querySelector('.estoque span');
-
-        if (textoEstoque && estoqueProdutos[idProduto] !== undefined) {
-            textoEstoque.textContent = estoqueProdutos[idProduto];
-        }
-    });
-}
-window.addEventListener('pageshow', function() {
-    estoqueProdutos = carregarEstoque();
-    atualizarEstoqueTela();
-})
-atualizarEstoqueTela();
-
-
-function salvarEstoque() {
-    localStorage.setItem(
-        'estoqueProdutos',
-        JSON.stringify(estoqueProdutos)
-    );
-}
 
 //=======================================================================================
 //PESQUISA DE produtos
@@ -491,84 +442,67 @@ pesquisa.addEventListener('keyup', function(){
 //BOTÕES COMPRAR
 //==============================================================================================
 
+
 function configurarBotoesComprar() {
 
     botoesComprar.forEach(function(botaoComprar) {
 
-    botaoComprar.addEventListener('click', function(event) {
-       
-        event.preventDefault();     
+        botaoComprar.addEventListener('click', function(event) {
 
-        if (!verificarLogin()) {
-            alert('Você precisa estar logado para adicionar produtos ao carrinho');
-            window.location.href = 'login.html';
-            return;
-        }       
-     
+            event.preventDefault();
 
-        const produto = botaoComprar.closest('.produto');  
-        const idProduto = produto.dataset.id;
+            if (!verificarLogin()) {
+                alert('Você precisa estar logado para adicionar produtos ao carrinho');
+                window.location.href = 'login.html';
+                return;
+            }
 
-        const quantidadeEstoque = estoqueProdutos[idProduto];
+            const produto = botaoComprar.closest('.produto');
+            const idProduto = produto.dataset.id;
 
-        console.log('Produto:', nomeProdutoTemporario = produto.querySelector('h2').textContent);
-        console.log('ID do produto:', idProduto);
-        console.log('Estoque disponível:', quantidadeEstoque);
+            const quantidadeEstoque = Number(
+                produto.querySelector('.estoque span').textContent
+            );
 
-        console.log('Objeto estoque:', estoqueProdutos);
-        console.log('Estoque da camisa:', estoqueProdutos['1']);
+            const nome = produto.querySelector('h2').textContent;
+            const preco = produto.querySelector('.preco').textContent;
+            const imagem = produto.querySelector('img').src;
 
+            const valor = Number(preco.replace('R$', '').replace(',', '.'));
 
-        if (quantidadeEstoque <= 0) {
-            alert('Produto fora de estoque!');
-            return;
-        }
+            const produtoExistente = carrinho.find(function(item) {
+                return item.id == idProduto;
+            });
 
-      
-        const nome = produto.querySelector('h2').textContent;
-       
-        const preco = produto.querySelector('.preco').textContent;
-        
+            const quantidadeNoCarrinho = produtoExistente
+                ? produtoExistente.quantidade
+                : 0;
 
-        const imagem = produto.querySelector('img').src;
-      
+            if (quantidadeEstoque <= 0 ||
+                quantidadeNoCarrinho >= quantidadeEstoque) {
+                alert('Quantidade disponível em estoque insuficiente!');
+                return;
+            }
 
-        const valor = Number(preco.replace('R$', '').replace(',', '.'));
-       
+            if (produtoExistente) {
+                produtoExistente.quantidade++;
+            } else {
+                carrinho.push({
+                    id: idProduto,
+                    nome: nome,
+                    preco: valor,
+                    quantidade: 1,
+                    imagem: imagem
+                });
+            }
 
-        const produtoExistente = carrinho.find(function(item) {
-            return item.nome === nome;
+            salvarCarrinho();
+            atualizarCarrinho();
+
+            alert('Produto adicionado ao carrinho');
+
         });
 
-              
-        if (produtoExistente) {
-            produtoExistente.quantidade++;
-
-        } else {
-            carrinho.push({
-                id: idProduto,
-                nome: nome,
-                preco: valor,
-                quantidade: 1,
-                imagem: imagem
-            });
-        };
-
-      estoqueProdutos[idProduto]--;
-      salvarEstoque();
-      atualizarEstoqueTela();  
-      salvarCarrinho();
-      atualizarCarrinho();
-
-
-      console.log('produto adicionado:', nome);
-      console.log('Carrinho:', carrinho);
-
-      alert('Produto adicionado ao carrinho');
-
-        alert('Produto adicionado ao carrinho');
-
-    });
     });
 }
 
@@ -577,6 +511,7 @@ function configurarBotoesComprar() {
 //=============================================================================================
 //MODAL DOS PRODUTOS
 //================================================================================================
+
 
 const botaoComprarModal = document.querySelector('.btn-comprar-modal');
 
@@ -596,12 +531,9 @@ botaoComprarModal.addEventListener('click', function() {
 
     const idProduto = produtoSelecionadoModal.dataset.id;
 
-    const quantidadeEstoque = estoqueProdutos[idProduto];
-
-    if (quantidadeEstoque === undefined || quantidadeEstoque <= 0) {
-        alert('Produto fora de estoque!');
-        return;
-    }
+    const quantidadeEstoque = Number(
+        produtoSelecionadoModal.querySelector('.estoque span').textContent
+    );
 
     const nome = produtoSelecionadoModal.querySelector('h2').textContent;
     const preco = produtoSelecionadoModal.querySelector('.preco').textContent;
@@ -610,8 +542,18 @@ botaoComprarModal.addEventListener('click', function() {
     const valor = Number(preco.replace('R$', '').replace(',', '.'));
 
     const produtoExistente = carrinho.find(function(item) {
-        return item.id === idProduto;
+        return item.id == idProduto;
     });
+
+    const quantidadeNoCarrinho = produtoExistente
+        ? produtoExistente.quantidade
+        : 0;
+
+    if (quantidadeEstoque <= 0 ||
+        quantidadeNoCarrinho >= quantidadeEstoque) {
+        alert('Quantidade disponível em estoque insuficiente!');
+        return;
+    }
 
     if (produtoExistente) {
         produtoExistente.quantidade++;
@@ -625,10 +567,6 @@ botaoComprarModal.addEventListener('click', function() {
         });
     }
 
-    estoqueProdutos[idProduto]--;
-
-    salvarEstoque();
-    atualizarEstoqueTela();
     salvarCarrinho();
     atualizarCarrinho();
 
@@ -637,6 +575,7 @@ botaoComprarModal.addEventListener('click', function() {
     alert('Produto adicionado ao carrinho');
 
 });
+
 
 botoesDetalhes.forEach(function(botao) {
 
@@ -653,6 +592,21 @@ botoesDetalhes.forEach(function(botao) {
         modal.querySelector('.modal-img').src = imagem;
         modal.querySelector('.modal-preco').textContent = preco;
         modal.querySelector('.modal-descricao').textContent = descricao;
+
+        // Verificar o estoque do produto selecionado
+    const quantidadeEstoque = Number(
+        produto.querySelector('.estoque span').textContent
+    );
+
+    // Atualizar o botão de compra do modal
+    if (quantidadeEstoque > 0) {
+        botaoComprarModal.textContent = 'Comprar';
+        botaoComprarModal.disabled = false;
+    } else {
+        botaoComprarModal.textContent = 'Produto esgotado';
+        botaoComprarModal.disabled = true;
+    }
+        
 
         modal.style.display = 'flex';        
 
@@ -720,47 +674,61 @@ function atualizarCarrinho() {
         const botaoMais = itemCarrinho.querySelector('.btn-mais');
         const botaoMenos = itemCarrinho.querySelector('.btn-menos');
 
-        botaoMais.addEventListener('click', function() {
+        
+botaoMais.addEventListener('click', function() {
 
-            const idProduto = produto.id;
-            const quantidadeEstoque = estoqueProdutos[idProduto];
+    const idProduto = produto.id;
 
-            if (quantidadeEstoque === undefined || quantidadeEstoque <= 0) {
-                alert('Produto fora de estoue!');
-                return;
-            }
-            produto.quantidade++;
+    // Localizar o cartão do produto na página
+    const cartaoProduto = document.querySelector(
+        '.produto[data-id="' + idProduto + '"]'
+    );
 
-            estoqueProdutos[idProduto]--;
+    // Consultar a quantidade disponível no Supabase
+    const quantidadeEstoque = cartaoProduto
+        ? Number(cartaoProduto.querySelector('.estoque span').textContent)
+        : 0;
 
-            salvarEstoque();
-            atualizarEstoqueTela();
-            salvarCarrinho();
-            atualizarCarrinho();
-        });
+    // Verificar se ainda existe estoque disponível
+    if (produto.quantidade >= quantidadeEstoque) {
+        alert('Quantidade disponível em estoque insuficiente!');
+        return;
+    }
 
-        botaoMenos.addEventListener('click', function() {
+    // Aumentar a quantidade somente no carrinho
+    produto.quantidade++;
 
-            const idProduto = produto.id;
+    // Salvar e atualizar o carrinho
+    salvarCarrinho();
+    atualizarCarrinho();
 
-            if (produto.quantidade > 1) {
-                produto.quantidade--;
-            }else {
-                const indice = carrinho.indexOf(produto);
+});
 
-                carrinho.splice(indice, 1);
-            }
-            
-            if (idProduto !== undefined && estoqueProdutos[idProduto] !== undefined
-                
-            ) {
-                estoqueProdutos[idProduto]++;
-                salvarEstoque();
-            }
-            atualizarEstoqueTela();
-            salvarCarrinho();
-            atualizarCarrinho();
-        });
+
+        
+botaoMenos.addEventListener('click', function() {
+
+    // Verificar se a quantidade é maior que 1
+    if (produto.quantidade > 1) {
+
+        // Diminuir uma unidade no carrinho
+        produto.quantidade--;
+
+    } else {
+
+        // Localizar o produto dentro do carrinho
+        const indice = carrinho.indexOf(produto);
+
+        // Remover o produto do carrinho
+        carrinho.splice(indice, 1);
+    }
+
+    // Salvar e atualizar o carrinho
+    salvarCarrinho();
+    atualizarCarrinho();
+
+});
+
 
         
         const botaoRemover = document.createElement('button');
@@ -770,24 +738,21 @@ function atualizarCarrinho() {
         
         itemCarrinho.appendChild(botaoRemover);
 
-        botaoRemover.addEventListener('click', function(){
-            const indice = carrinho.indexOf(produto); 
-            const idProduto = produto.id;
+        
+    botaoRemover.addEventListener('click', function() {
 
-            if (idProduto !== undefined && estoqueProdutos[idProduto] !== undefined) {
-                estoqueProdutos[idProduto] += produto.quantidade;
-                salvarEstoque();
+        // Localizar o produto dentro do carrinho
+        const indice = carrinho.indexOf(produto);
 
-                console.log('Estoque após remover', estoqueProdutos);
-            }
+        // Remover o produto do carrinho
+        carrinho.splice(indice, 1);
 
-            carrinho.splice(indice, 1);
-            atualizarEstoqueTela();
-            salvarCarrinho();
-            atualizarCarrinho();           
-            
-            // totalCarrinho.textContent = ' R$ ' + total.toFixed(2).replace('.', ',');
-        });
+        // Salvar e atualizar o carrinho
+        salvarCarrinho();
+        atualizarCarrinho();
+
+    });
+
 
     
         listaCarrinho.appendChild(itemCarrinho);
@@ -1149,6 +1114,9 @@ async function carregarProdutosSupabase() {
 
     const secaoProdutos = document.getElementById('produtos');
 
+    secaoProdutos.innerHTML = '';
+
+
     data.forEach(function(produto) {
         const artigo = document.createElement('article');
         artigo.className = 'produto';
@@ -1178,10 +1146,26 @@ async function carregarProdutosSupabase() {
         botaoDetalhes.className = 'btn-detalhes';
         botaoDetalhes.textContent = 'Ver detalhes';
         artigo.appendChild(botaoDetalhes);
-        const botaoComprar = document.createElement('button');
-        botaoComprar.className = 'btn-comprar';
-        botaoComprar.textContent = 'Comprar';
-        artigo.appendChild(botaoComprar);
+
+        
+    
+const botaoComprar = document.createElement('button');
+botaoComprar.className = 'btn-comprar';
+
+// Verificar se existe estoque disponível
+if (Number(produto.estoque) > 0) {
+    botaoComprar.textContent = 'Comprar';
+    botaoComprar.disabled = false;
+} else {
+    botaoComprar.textContent = 'Produto esgotado';
+    botaoComprar.disabled = true;
+}
+
+artigo.appendChild(botaoComprar);
+    
+
+
+
         secaoProdutos.appendChild(artigo);
 });
     produtos = document.querySelectorAll('.produto');
@@ -1218,6 +1202,27 @@ async function carregarProdutosSupabase() {
 
 }
 carregarProdutosSupabase();
+
+
+// Receber atualizações dos produtos em tempo real
+const canalProdutos = clienteSupabase
+    .channel('atualizacoes-produtos')
+    .on(
+        'postgres_changes',
+        {
+            event: '*',
+            schema: 'public',
+            table: 'produtos'
+        },
+        function(payload) {
+            console.log('Produto atualizado:', payload);
+
+            carregarProdutosSupabase();
+        }
+    )
+    .subscribe((status) => {
+    console.log('Status do Realtime:', status);
+});
 
 
 

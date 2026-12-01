@@ -513,6 +513,13 @@ async function editarProduto(id) {
     // Preencher o caminho da imagem
     document.getElementById('imagem-produto').value = produto.imagem;
 
+
+        // Mostrar a imagem na prévia
+    const previaImagem = document.getElementById('previa-imagem');
+
+    previaImagem.src = produto.imagem;
+    previaImagem.style.display = 'block';
+
     // Preencher o tamanho
     document.getElementById('tamanho-produto').value = produto.tamanho;
 
@@ -541,9 +548,41 @@ function configurarFormularioProduto() {
 
     // Localizar o botão de salvar
     const botaoSalvar = document.getElementById('btn-salvar-produto');
+    // Localizar o campo do caminho da imagem
+    const campoImagem = document.getElementById('imagem-produto');
+
+    // Localizar o elemento que mostrará a prévia
+    const previaImagem = document.getElementById('previa-imagem');
+
+    // Atualizar a prévia quando o caminho da imagem mudar
+campoImagem.addEventListener('input', function() {
+
+    // Obter o caminho digitado
+    const caminho = campoImagem.value.trim();
+
+    // Se existir um caminho, mostrar a imagem
+    if (caminho !== '') {
+
+        previaImagem.src = caminho;
+        previaImagem.style.display = 'block';
+
+    } else {
+
+        // Esconder a imagem se o campo estiver vazio
+        previaImagem.src = '';
+        previaImagem.style.display = 'none';
+
+    }
+
+});
+
+
 
     // Abrir o formulário ao clicar em cadastrar
-botaoNovo.addEventListener('click', function() {
+    botaoNovo.addEventListener('click', function() {
+
+
+        
 
     // Informar que não estamos editando nenhum produto
     produtoEditandoId = null;
@@ -553,12 +592,24 @@ botaoNovo.addEventListener('click', function() {
     document.getElementById('categoria-produto').value = '';
     document.getElementById('preco-produto').value = '';
     document.getElementById('imagem-produto').value = '';
+
+
+   
+
+
+        // Limpar também a fotografia da prévia
+    previaImagem.src = '';
+    previaImagem.style.display = 'none';    
+
     document.getElementById('tamanho-produto').value = '';
     document.getElementById('estoque-produto').value = '';
     document.getElementById('ativo-produto').value = 'true';
 
     // Abrir o formulário
     formulario.style.display = 'block';
+
+
+    
 
 });
 
@@ -585,6 +636,10 @@ configurarFormularioProduto();
 
 // Cadastrar um novo produto no Supabase
 async function salvarProduto() {
+
+    // Localizar a imagem de prévia
+    const previaImagem = document.getElementById('previa-imagem');
+
         // Pegar o nome do produto
     const nome = document.getElementById('nome-produto').value.trim();
 
@@ -682,6 +737,11 @@ produtoEditandoId = null;
     document.getElementById('categoria-produto').value = '';
     document.getElementById('preco-produto').value = '';
     document.getElementById('imagem-produto').value = '';
+
+        // Esconder a prévia da imagem
+    previaImagem.src = '';
+    previaImagem.style.display = 'none';
+
     document.getElementById('tamanho-produto').value = '';
     document.getElementById('estoque-produto').value = '';
     document.getElementById('ativo-produto').value = 'true';

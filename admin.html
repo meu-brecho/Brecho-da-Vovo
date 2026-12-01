@@ -90,7 +90,17 @@
     <input type="number" id="preco-produto" min="0.01" step="0.01" required>
 
     <label for="imagem-produto">Caminho da imagem:</label>
-    <input type="text" id="imagem-produto" placeholder="img/camisa.png">
+<input type="text" id="imagem-produto" placeholder="img/camisa.png">
+
+<!-- Prévia da imagem do produto -->
+<div id="area-previa-imagem">
+    <img
+        id="previa-imagem"
+        src=""
+        alt="Prévia do produto"
+        style="display: none; width: 150px; margin-top: 10px;"
+    >
+</div>
 
     <label for="tamanho-produto">Tamanho:</label>
     <input type="text" id="tamanho-produto" placeholder="Ex.: M">
