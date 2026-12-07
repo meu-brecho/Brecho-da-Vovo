@@ -1119,9 +1119,11 @@ button:active,
 }
 
 .icone-carrinho {
-    position: absolute;
-    display: inline-block;
-    
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
 }
 #contador-carrinho {
     position: absolute;
