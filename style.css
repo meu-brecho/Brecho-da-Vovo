@@ -1734,11 +1734,14 @@ SEÇÃO CONTATO
         justify-content: flex-start;        
         align-items: center;
         gap: 14px;
-        overflow-x: auto;
+        overflow-x: hidden;
         white-space: nowrap;
         padding: 3px 5px;
         margin: 0;
     }
+    .menu li:last-child {
+    flex-shrink: 0;
+}
     .menu a {
         font-size: 14px;
     }
@@ -2152,6 +2155,18 @@ HISTÓRICO DE PEDIDOS
 .btn-detalhes-pedido:hover {
     opacity: 0.85;
 } 
+
+.pesquisar {
+    width: 100%;
+    padding: 0 8px;
+    box-sizing: border-box;
+}
+
+.pesquisar input {
+    width: auto;
+    min-width: 0;
+    flex: 1;
+}
 
 
 
