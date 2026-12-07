@@ -2156,22 +2156,6 @@ HISTÓRICO DE PEDIDOS
     opacity: 0.85;
 } 
 
-.pesquisar {
-    width: 100%;
-    padding: 0 8px;
-    box-sizing: border-box;
-}
-
-.pesquisar input {
-    width: auto;
-    min-width: 0;
-    flex: 1;
-}
-
-
-
-
-
 
 
 @media (max-width: 600px) {
