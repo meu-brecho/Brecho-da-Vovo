@@ -1714,10 +1714,11 @@ SEÇÃO CONTATO
 @media (max-width: 768px) {
 
     header {
-        padding: 8px 8px;
-        text-align: center;
-    }
-
+    padding: 8px;
+    text-align: center;
+    width: 100%;
+    overflow: visible;
+}
     .logo h1 {
         font-size: 28px;
         margin: 0;
@@ -1728,17 +1729,15 @@ SEÇÃO CONTATO
     }
 
     .menu {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        justify-content: flex-start;        
-        align-items: center;
-        gap: 14px;
-        overflow-x: hidden;
-        white-space: nowrap;
-        padding: 3px 5px;
-        margin: 0;
-    }
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 5px;
+    margin: 0;
+    overflow: visible;
+}
     .menu li:last-child {
     flex-shrink: 0;
 }
@@ -1829,13 +1828,14 @@ SEÇÃO CONTATO
   
 
   .pesquisar {
+    position: relative;
     display: flex;
     justify-content: center;
     flex-direction: row;
     gap: 8px;
     margin-top: 10px;
     width: 100%;
-    align-items: center;
+    align-items: center;    
   }
 
   .pesquisar input {
