@@ -1686,6 +1686,135 @@ SEÇÃO CONTATO
 
 
 
+/* ========================================
+   ÁREA DE DOAÇÕES
+======================================== */
+
+.doacoes {
+    background-color: #f1f7f1;
+    padding: 50px 20px;
+    margin: 30px 0;
+}
+
+.doacoes-box {
+    max-width: 1100px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 40px;
+}
+
+.doacoes-texto {
+    flex: 2;
+}
+
+.doacoes-texto h2 {
+    color: #287a43;
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.doacoes-texto p {
+    font-size: 16px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.doacoes-texto h3 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.doacoes-texto ul {
+    padding-left: 25px;
+    margin-bottom: 25px;
+}
+
+.doacoes-texto li {
+    margin-bottom: 8px;
+}
+
+.btn-doacao {
+    display: inline-block;
+    background-color: #25D366;
+    color: white;
+    padding: 14px 22px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn-doacao:hover {
+    background-color: #1da851;
+}
+
+.doacoes-endereco {
+    flex: 1;
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.10);
+}
+
+.doacoes-endereco > i {
+    font-size: 35px;
+    color: #287a43;
+    margin-bottom: 15px;
+}
+
+.doacoes-endereco h3 {
+    margin-bottom: 15px;
+    color: #287a43;
+}
+
+.doacoes-endereco p {
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+
+/* Ajuste para celulares */
+
+@media (max-width: 768px) {
+
+    .doacoes {
+        padding: 30px 15px;
+    }
+
+    .doacoes-box {
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .doacoes-texto h2 {
+        font-size: 25px;
+    }
+
+    .doacoes-endereco {
+        width: 100%;
+    }
+
+    .btn-doacao {
+        text-align: center;
+        width: 100%;
+    }
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
