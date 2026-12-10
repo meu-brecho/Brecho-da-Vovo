@@ -1,4 +1,4 @@
-alert(Site em Teste);
+alert('Site em Teste');
 
 //=======================================================
 //ELEMENTOS DA PAGINA
