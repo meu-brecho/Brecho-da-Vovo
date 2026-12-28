@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://meu-brecho.github.io/Brecho-da-Vovo/sitemap.xml
