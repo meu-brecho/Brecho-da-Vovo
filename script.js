@@ -1112,6 +1112,9 @@ async function carregarProdutosSupabase() {
     }
 
     console.log('Produtos carregados:', data);
+    console.log('Quantidade de produtos:', data.length);
+
+
 
     const secaoProdutos = document.getElementById('produtos');
 
@@ -1120,6 +1123,9 @@ async function carregarProdutosSupabase() {
 
     data.forEach(function(produto) {
         const artigo = document.createElement('article');
+        // Guardar o caminho da foto do verso no produto
+artigo.dataset.imagemVerso = produto.imagem_verso || '';
+
         artigo.className = 'produto';
         artigo.dataset.id = produto.id;
         artigo.dataset.categoria = produto.categoria;
@@ -1177,32 +1183,75 @@ artigo.appendChild(botaoComprar);
 
 
 
-    botoesDetalhes.forEach(function(botao) {
+    
+botoesDetalhes.forEach(function(botao) {
 
     botao.addEventListener('click', function() {
 
+        // Localizar o produto selecionado
         const produto = botao.closest('.produto');
 
         produtoSelecionadoModal = produto;
 
+        // Obter os dados do produto
         const nome = produto.querySelector('h2').textContent;
         const imagem = produto.querySelector('img').src;
+        const imagemVerso = produto.dataset.imagemVerso;
         const preco = produto.querySelector('.preco').textContent;
         const descricao = produto.querySelector('p:last-of-type').textContent;
 
+        // Atualizar as informações da janela
         modal.querySelector('.modal-nome').textContent = nome;
         modal.querySelector('.modal-img').src = imagem;
         modal.querySelector('.modal-preco').textContent = preco;
         modal.querySelector('.modal-descricao').textContent = descricao;
 
+        // Localizar as duas miniaturas
+        const miniaturas = modal.querySelectorAll('.miniatura-produto');
+
+        // Configurar a foto da frente
+        miniaturas[0].src = imagem;
+        miniaturas[0].style.display = 'inline-block';
+
+        // Configurar a foto do verso
+        if (imagemVerso) {
+            miniaturas[1].src = imagemVerso;
+            miniaturas[1].style.display = 'inline-block';
+        } else {
+            miniaturas[1].style.display = 'none';
+        }
+
+        // Abrir a janela de detalhes
         modal.style.display = 'flex';
 
     });
 
 });
 
+// Localizar as miniaturas da janela de detalhes
+const miniaturasModal = modal.querySelectorAll('.miniatura-produto');
+
+// Percorrer cada miniatura
+miniaturasModal.forEach(function(miniatura) {
+
+    // Detectar o clique na miniatura
+    miniatura.addEventListener('click', function() {
+
+        // Trocar a foto grande pela foto clicada
+        modal.querySelector('.modal-img').src = miniatura.src;
+
+    });
+
+});
+
 }
+// Iniciar o carregamento dos produtos
 carregarProdutosSupabase();
+
+
+
+
+
 
 
 // Receber atualizações dos produtos em tempo real

@@ -1917,6 +1917,31 @@ SEÇÃO CONTATO
 }
 
 
+/* Área que agrupa as miniaturas */
+.modal-miniaturas {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 15px 0;
+}
+
+/* Aparência de cada miniatura */
+.miniatura-produto {
+    width: 75px;
+    height: 75px;
+    object-fit: cover;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* Efeito ao passar o mouse */
+.miniatura-produto:hover {
+    border-color: #8b4513;
+    transform: scale(1.08);
+}
+
 
 
 

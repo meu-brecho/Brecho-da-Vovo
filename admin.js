@@ -383,8 +383,7 @@ async function carregarListaProdutos() {
     // Consultar a tabela produtos
     const { data: produtos, error } = await clienteSupabase
         .from('produtos')
-        .select('id, nome, categoria, preco, tamanho, estoque, ativo')
-        .order('id', { ascending: true });
+        .select('id, nome, categoria, preco, imagem, imagem_verso, tamanho, estoque, ativo')
 
     // Verificar se ocorreu algum erro
     if (error) {
@@ -487,7 +486,7 @@ async function editarProduto(id) {
     // Consultar o produto no Supabase
     const { data: produto, error } = await clienteSupabase
         .from('produtos')
-        .select('id, nome, categoria, preco, imagem, tamanho, estoque, ativo')
+        .select('id, nome, categoria, preco, imagem, imagem_verso, tamanho, estoque, ativo')
         .eq('id', id)
         .maybeSingle();
 
@@ -510,15 +509,27 @@ async function editarProduto(id) {
     // Preencher o preço
     document.getElementById('preco-produto').value = produto.preco;
 
-    // Preencher o caminho da imagem
-    document.getElementById('imagem-produto').value = produto.imagem;
+   
+    // Preencher a foto da frente
+document.getElementById('imagem-produto').value = produto.imagem || '';
+
+// Mostrar a prévia da frente
+const previaImagem = document.getElementById('previa-imagem');
+
+previaImagem.src = produto.imagem || '';
+previaImagem.style.display = produto.imagem ? 'block' : 'none';
 
 
-        // Mostrar a imagem na prévia
-    const previaImagem = document.getElementById('previa-imagem');
+// Preencher a foto do verso
+document.getElementById('imagem-verso-produto').value =
+    produto.imagem_verso || '';
 
-    previaImagem.src = produto.imagem;
-    previaImagem.style.display = 'block';
+// Mostrar a prévia do verso
+const previaImagemVerso = document.getElementById('previa-imagem-verso');
+
+previaImagemVerso.src = produto.imagem_verso || '';
+previaImagemVerso.style.display =
+    produto.imagem_verso ? 'block' : 'none';
 
     // Preencher o tamanho
     document.getElementById('tamanho-produto').value = produto.tamanho;
@@ -551,6 +562,12 @@ function configurarFormularioProduto() {
     // Localizar o campo do caminho da imagem
     const campoImagem = document.getElementById('imagem-produto');
 
+    // Localizar o campo da foto do verso
+const campoImagemVerso = document.getElementById('imagem-verso-produto');
+
+// Localizar a prévia da foto do verso
+const previaImagemVerso = document.getElementById('previa-imagem-verso');
+
     // Localizar o elemento que mostrará a prévia
     const previaImagem = document.getElementById('previa-imagem');
 
@@ -576,6 +593,28 @@ campoImagem.addEventListener('input', function() {
 
 });
 
+// Atualizar a prévia da foto do verso
+campoImagemVerso.addEventListener('input', function() {
+
+    // Obter o caminho digitado
+    const caminho = campoImagemVerso.value.trim();
+
+    // Mostrar a imagem se existir um caminho
+    if (caminho !== '') {
+
+        previaImagemVerso.src = caminho;
+        previaImagemVerso.style.display = 'block';
+
+    } else {
+
+        // Esconder a prévia se o campo estiver vazio
+        previaImagemVerso.src = '';
+        previaImagemVerso.style.display = 'none';
+
+    }
+
+});
+
 
 
     // Abrir o formulário ao clicar em cadastrar
@@ -592,6 +631,13 @@ campoImagem.addEventListener('input', function() {
     document.getElementById('categoria-produto').value = '';
     document.getElementById('preco-produto').value = '';
     document.getElementById('imagem-produto').value = '';
+
+    // Limpar o campo da foto do verso
+document.getElementById('imagem-verso-produto').value = '';
+
+// Limpar a prévia da foto do verso
+previaImagemVerso.src = '';
+previaImagemVerso.style.display = 'none';
 
 
    
@@ -652,6 +698,9 @@ async function salvarProduto() {
     // Pegar o caminho da imagem
     const imagem = document.getElementById('imagem-produto').value.trim();
 
+    // Pegar o caminho da foto do verso
+const imagemVerso = document.getElementById('imagem-verso-produto').value.trim();
+
     // Pegar o tamanho do produto
     const tamanho = document.getElementById('tamanho-produto').value.trim();
 
@@ -685,6 +734,7 @@ const dadosProduto = {
     categoria: categoria,
     preco: preco,
     imagem: imagem,
+    imagem_verso: imagemVerso,
     tamanho: tamanho,
     estoque: estoque,
     ativo: ativo
@@ -737,6 +787,17 @@ produtoEditandoId = null;
     document.getElementById('categoria-produto').value = '';
     document.getElementById('preco-produto').value = '';
     document.getElementById('imagem-produto').value = '';
+
+
+    // Limpar a foto do verso
+document.getElementById('imagem-verso-produto').value = '';
+
+// Limpar a prévia da foto do verso
+const previaImagemVerso = document.getElementById('previa-imagem-verso');
+
+previaImagemVerso.src = '';
+previaImagemVerso.style.display = 'none';
+
 
         // Esconder a prévia da imagem
     previaImagem.src = '';
