@@ -2547,27 +2547,53 @@ HISTÓRICO DE PEDIDOS
   
 
 
-    /* Ajuste do site quando o celular estiver deitado */
+/* Ajuste do cabeçalho quando o celular estiver deitado */
 @media screen and (max-width: 900px) and (orientation: landscape) {
 
     header {
-        padding: 4px 8px;
+        padding: 3px 8px;
     }
 
-    header h1 {
-        font-size: 16px;
+    header .logo h1 {
+        font-size: 18px;
+        margin: 0;
     }
 
-    header p {
+    header .logo p {
         font-size: 10px;
+        margin: 0;
     }
 
     header nav {
-        margin-top: 3px;
+        margin-top: 2px;
     }
 
-    header nav a {
-        font-size: 11px;
-        padding: 3px;
+    header .pesquisar {
+        margin-top: 3px;
+        gap: 5px;
+    }
+
+    header .pesquisar input {
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+
+    header .pesquisar button {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    header nav .menu {
+        padding: 3px 2px;
+        gap: 5px;
+    }
+
+    header nav .menu a {
+        font-size: 10px;
+    }
+
+    header .usuario-area {
+        margin-top: 2px;
+        font-size: 12px;
     }
 }
