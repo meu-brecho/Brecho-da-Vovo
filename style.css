@@ -2540,3 +2540,34 @@ HISTÓRICO DE PEDIDOS
             transform: scale(1);
         }
     }
+
+
+
+
+    /*//////////////////
+
+
+    /* Ajuste do site quando o celular estiver deitado */
+@media screen and (max-width: 900px) and (orientation: landscape) {
+
+    header {
+        padding: 4px 8px;
+    }
+
+    header h1 {
+        font-size: 16px;
+    }
+
+    header p {
+        font-size: 10px;
+    }
+
+    header nav {
+        margin-top: 3px;
+    }
+
+    header nav a {
+        font-size: 11px;
+        padding: 3px;
+    }
+}
